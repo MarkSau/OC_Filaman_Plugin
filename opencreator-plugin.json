@@ -1,0 +1,10 @@
+{
+  "id": "oc_filaman",
+  "name": "OC FilaMan Plugin",
+  "version": "1.0.0",
+  "description": "FilaMan Moonraker integration for OpenCreator.",
+  "moonraker_components": [
+    "moonraker/oc_filaman.py"
+  ],
+  "moonraker_config": "moonraker/filaman.conf"
+}
