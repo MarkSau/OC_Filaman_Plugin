@@ -13,8 +13,7 @@ Klippy extra is required. See [architecture](docs/architecture.md),
 - OpenCreator with `oc-plugin`, and Moonraker using Python 3.11 or newer.
 - A reachable FilaMan server and, if required, its user API key.
 - No other component registering the same FilaMan or Spoolman endpoints.
-- Access to this private Git repository from the machine running `oc-plugin`.
-  An unauthenticated printer cannot clone a private GitHub repository.
+- Access to this Git repository from the machine running `oc-plugin`.
 
 On a tunneled printer, install the plugin on the SBC running Moonraker.
 
@@ -27,18 +26,17 @@ On a tunneled printer, install the plugin on the SBC running Moonraker.
    oc-plugin install https://github.com/MarkSau/OC_Filaman_Plugin.git
    ```
 
-2. Add `[oc_filaman]` to the host's `moonraker.conf`. Do not edit
-   `plugins/moonraker/oc_filaman.conf`: `oc-plugin sync` replaces it.
-
-   ```ini
+2. Add ` [include oc_filaman.conf]` to the host's `moonraker.conf`.
+3. Create file 'oc_filaman.conf' and add
+     ```ini
    [oc_filaman]
-   server: http://filaman-host:8000
-   api_key: {secrets.filaman.api_key}
+   server = http://filaman-host:8083
+   api_key = uak.<your API key>
+   sync_rate = 5
+   default_density_g_cm3: 1.24
+   default_diameter_mm: 1.75
    ```
-
-3. Configure Moonraker's `[secrets]` section and put the key in
-   `moonraker.secrets` under `[filaman]` as `api_key`. Restrict access to that
-   file. The key is a FilaMan user API key, not a device token.
+   Do not edit `plugins/moonraker/oc_filaman.conf`: `oc-plugin sync` replaces it.
 4. Restart Moonraker. Check `GET /server/filaman/status` and `moonraker.log`.
 
 The plugin manager does not put credentials in the generated config. The
@@ -84,18 +82,18 @@ extruder selects the active toolhead.
 
 Run `oc-plugin update oc_filaman` on the Moonraker host. On SBC installations,
 run `oc-plugin sync` after an update made through Fluidd or Mainsail. Settings
-in `moonraker.conf` and `moonraker.secrets` remain user-owned.
+in `moonraker.conf` and `oc_filaman.conf` remain user-owned.
 
 ## Uninstallation
 
-Remove the `[oc_filaman]` section from `moonraker.conf` **before** running
+Remove the `[include oc_filaman.conf]` section from `moonraker.conf` **before** running
 `oc-plugin remove oc_filaman`, so the restart does not try to load a removed
 component. Remove the FilaMan secrets only if no other service needs them.
 To disable the plugin, remove the section first for the same reason.
 
 ## Troubleshooting
 
-- **Moonraker cannot start:** check that `[oc_filaman]` has a valid `server`,
+- **Moonraker cannot start:** check that `[oc_filaman.conf]` has a valid `server`,
   secrets resolve and no FilaMan or Spoolman component duplicates its endpoints.
 - **Not connected:** check the FilaMan URL, network and user API key; inspect
   `last_error` in `/server/filaman/status`.
